@@ -265,7 +265,7 @@ Mappings:
                 "quote": best_quote(c.text, question.split()[:10]),
             }
             for c in chunks
-            if c.score > 0 or len(chunks) <= 2
+            if c.score > 0
         ][:4]
         confidence = round(min(1.0, sum(float(e.get("score", 0)) for e in evidence) * 1.6), 2)
         if confidence >= 0.35 and evidence:
@@ -311,15 +311,22 @@ Questions and evidence:
                 conf = float(ai.get("confidence", local.confidence))
             except Exception:
                 conf = local.confidence
-            chosen_ids = set(str(x) for x in ai.get("evidence_ids", []))
-            evidence = [ev for ev in local.evidence if not chosen_ids or ev.get("evidence_id") in chosen_ids]
+            cited_ids = ai.get("evidence_ids")
+            if not isinstance(cited_ids, list):
+                out.append(local)
+                continue
+            chosen_ids = {str(item) for item in cited_ids}
+            evidence = [ev for ev in local.evidence if ev.get("evidence_id") in chosen_ids]
+            if not evidence or {ev["evidence_id"] for ev in evidence} != chosen_ids:
+                out.append(local)
+                continue
             out.append(
                 QuestionnaireAnswer(
                     question=local.question,
                     answer=str(ai.get("answer", local.answer)).strip(),
                     confidence=round(max(0.0, min(1.0, conf)), 2),
-                    review_required=bool(ai.get("review_required", True)),
-                    evidence=evidence or local.evidence,
+                    review_required=True,
+                    evidence=evidence,
                     assumptions=[str(x) for x in ai.get("assumptions", local.assumptions)][:5],
                 )
             )

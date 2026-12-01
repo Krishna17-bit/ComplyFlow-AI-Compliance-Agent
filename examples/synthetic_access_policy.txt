@@ -1,0 +1,2 @@
+Fictional company access policy.
+Identity and access management: account owners request least privilege, administrators enforce multi-factor authentication and reviewers check privileged access each quarter. Departed accounts are disabled following offboarding and the reviewer records access review evidence.

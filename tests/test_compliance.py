@@ -86,3 +86,36 @@ def test_provider_mock_adapter():
     resp = client.generate(prompt, json_mode=True)
     assert resp.ok is True
     assert "SOC2-CC1" in resp.text
+
+
+def test_missing_evidence_does_not_accept_provider_answer(monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    from src.agents import ComplianceAgent
+
+    agent = ComplianceAgent([], use_ai=False)
+    question = "Do you hold a certification?"
+    local = agent._local_answer_question(question)
+    assert local.evidence == []
+    assert local.review_required
+    response = SimpleNamespace(ok=True, text=json.dumps([{
+        "question": question,
+        "answer": "Yes",
+        "review_required": False,
+        "evidence_ids": ["unknown"],
+    }]))
+    monkeypatch.setattr(agent.llm, "generate", lambda *args, **kwargs: response)
+    assert agent._ai_answer_batch([local]) == [local]
+
+
+def test_public_demo_is_synthetic_and_privacy_mask_removes_address():
+    from src.privacy_scanner import mask_text
+    from src.trust_center import public_demo_documents
+
+    address = "reviewer@example.test"
+    assert address not in mask_text(f"Contact {address} for internal review.")
+    documents = public_demo_documents()
+    assert all(name.endswith(".txt") for name in documents)
+    assert all("Fictional" in content for content in documents.values())
+    assert all(address not in content for content in documents.values())
