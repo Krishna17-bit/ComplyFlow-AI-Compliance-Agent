@@ -508,7 +508,7 @@ elif page == "💡 Policy Intelligence":
 
 elif page == "🛡️ Trust Center Pack":
     st.subheader("Customer trust portal packs")
-    st.caption("Review public compliance statements and configure Non-Disclosure Agreement (NDA) sign-up registries.")
+    st.caption("Preview synthetic trust centre materials and the sample access workflow.")
     
     t_center_col1, t_center_col2 = st.columns([1.2, 1])
     with t_center_col1:
